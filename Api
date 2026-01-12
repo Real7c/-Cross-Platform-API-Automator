@@ -1,0 +1,26 @@
+const express = require('express');
+const app = express();
+
+// A simple in-memory list of valid license keys (just for demonstration)
+const validLicenseKeys = new Set(['your-secret-key']);
+
+// Middleware to check for a license key
+app.use((req, res, next) => {
+  const licenseKey = req.headers['x-license-key'];
+  if (validLicenseKeys.has(licenseKey)) {
+    next(); // Proceed if the key is valid
+  } else {
+    res.status(403).send('Forbidden: Invalid License Key');
+  }
+});
+
+// A sample route that just returns some data
+app.get('/api/data', (req, res) => {
+  res.json({ message: 'Hello from your protected API!' });
+});
+
+// Start the server
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
